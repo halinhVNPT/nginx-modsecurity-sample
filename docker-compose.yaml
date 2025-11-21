@@ -1,0 +1,21 @@
+version: "3.9"
+
+services:
+  nginx:
+    image: owasp/modsecurity-crs:4.8.0-nginx-202411071011
+    container_name: my-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      # - ./nginx-app.conf:/etc/nginx/nginx-app.conf:ro
+      - ./fullchain.pem:/etc/nginx/certs/fullchain.pem:ro
+      - ./privkey.pem:/etc/nginx/certs/privkey.pem:ro
+      - ./html:/usr/share/nginx/html:ro
+      # 1. Mount file cấu hình chính
+      - ./modsecurity.conf:/etc/modsecurity/modsecurity.conf:ro
+      # 2. MOUNT THƯ MỤC RULES CỦA BẠN VÀO VỊ TRÍ MỚI BÊN TRONG CONTAINER
+      - ./crs:/etc/modsecurity/owasp-crs:ro # <--- ĐÃ SỬA ĐƯỜNG DẪN MOUNT
+    restart: unless-stopped
+    extra_hosts:
+      - "<domain>:<ip>"
